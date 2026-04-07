@@ -158,5 +158,325 @@
     "root_cause": "System user password expired, PAM rejecting cron job execution",
     "severity": "low",
     "fix": "Reset user password with passwd <user>. Set password to never expire for service accounts: chage -M 99999 <user>. Use key-based auth where possible."
+  },
+  {
+    "id": "INC021",
+    "log": "ERROR [aws-lambda] Task timed out after 30.03 seconds",
+    "category": "cloud",
+    "root_cause": "Lambda function execution exceeded configured timeout due to slow downstream API or cold start",
+    "severity": "medium",
+    "fix": "Increase Lambda timeout. Optimize cold start with provisioned concurrency. Profile downstream calls. Move heavy processing to Step Functions or ECS."
+  },
+  {
+    "id": "INC022",
+    "log": "ERROR [aws-s3] AccessDenied: User: arn:aws:iam::123456789:role/app-role is not authorized to perform: s3:GetObject on resource",
+    "category": "cloud",
+    "root_cause": "IAM role missing s3:GetObject permission or bucket policy explicitly denying access",
+    "severity": "medium",
+    "fix": "Update IAM policy to include s3:GetObject for the target bucket ARN. Check bucket policy for explicit denies. Verify no SCP blocking access."
+  },
+  {
+    "id": "INC023",
+    "log": "ERROR [gcp] googleapi: Error 429: Quota exceeded for quota metric 'Queries' and limit 'Queries per minute', RATE_LIMIT_EXCEEDED",
+    "category": "cloud",
+    "root_cause": "Application exceeded GCP API rate limit due to burst traffic or missing client-side rate limiting",
+    "severity": "medium",
+    "fix": "Implement exponential backoff with jitter. Add client-side rate limiter. Request quota increase via GCP console. Cache repeated API calls."
+  },
+  {
+    "id": "INC024",
+    "log": "ERROR [dns] SERVFAIL resolving 'api.internal.example.com': resolution failed after 3 attempts",
+    "category": "network",
+    "root_cause": "Internal DNS server unreachable or zone file misconfigured after recent deployment",
+    "severity": "high",
+    "fix": "Check DNS server health with dig @dns-server api.internal.example.com. Verify zone file syntax. Restart named/bind service. Check /etc/resolv.conf for correct nameservers."
+  },
+  {
+    "id": "INC025",
+    "log": "ERROR [tcp] TCP retransmission detected: 15 retransmits to 10.0.1.50:5432 in last 60 seconds",
+    "category": "network",
+    "root_cause": "Network congestion or packet loss between application server and database, possibly due to saturated network interface",
+    "severity": "high",
+    "fix": "Check interface errors with ethtool and ifconfig. Monitor bandwidth with iftop. Verify MTU settings. Check for duplex mismatch. Review switch port errors."
+  },
+  {
+    "id": "INC026",
+    "log": "ERROR [firewall] iptables: DROP IN=eth0 SRC=185.220.101.42 DST=10.0.0.5 PROTO=TCP DPT=3306",
+    "category": "security",
+    "root_cause": "External IP attempting direct access to MySQL port, blocked by firewall",
+    "severity": "high",
+    "fix": "Verify MySQL is not exposed publicly. Audit security groups and iptables rules. Check for other open ports with nmap. Add the IP to blocklist if persistent."
+  },
+  {
+    "id": "INC027",
+    "log": "ERROR [django] django.db.utils.OperationalError: could not connect to server: Connection refused. Is the server running on host 'db.internal' and accepting TCP/IP connections on port 5432?",
+    "category": "application",
+    "root_cause": "PostgreSQL service on db.internal is down or not accepting connections",
+    "severity": "high",
+    "fix": "Check PostgreSQL status: systemctl status postgresql. Verify pg_hba.conf allows connections from app server. Check max_connections limit. Restart if needed."
+  },
+  {
+    "id": "INC028",
+    "log": "ERROR [spring] org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'dataSource': Failed to configure a DataSource",
+    "category": "application",
+    "root_cause": "Spring Boot application failed to initialize datasource due to missing or incorrect database connection properties",
+    "severity": "high",
+    "fix": "Verify spring.datasource.url, username, and password in application.properties. Ensure database is reachable. Check connection pool settings and driver dependency."
+  },
+  {
+    "id": "INC029",
+    "log": "ERROR [rails] ActiveRecord::ConnectionTimeoutError: could not obtain a connection from the pool within 5.000 seconds; all pooled connections were in use",
+    "category": "application",
+    "root_cause": "Database connection pool exhausted due to slow queries or connection leaks",
+    "severity": "high",
+    "fix": "Increase pool size in database.yml. Identify slow queries with pg_stat_activity. Fix N+1 queries. Ensure connections are returned after use. Add connection timeout monitoring."
+  },
+  {
+    "id": "INC030",
+    "log": "ERROR [flask] sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached, connection timed out",
+    "category": "application",
+    "root_cause": "SQLAlchemy connection pool exhausted, all connections in use with pending requests queued",
+    "severity": "medium",
+    "fix": "Increase pool_size and max_overflow in create_engine. Use connection pooling with pgbouncer. Profile and optimize slow queries. Ensure sessions are closed properly."
+  },
+  {
+    "id": "INC031",
+    "log": "CRITICAL [cuda] RuntimeError: CUDA out of memory. Tried to allocate 2.00 GiB (GPU 0; 11.17 GiB total capacity; 9.34 GiB already allocated)",
+    "category": "ml",
+    "root_cause": "GPU memory exhausted during model inference or training, batch size too large for available VRAM",
+    "severity": "high",
+    "fix": "Reduce batch size. Enable gradient checkpointing. Use mixed precision (fp16/bf16). Free unused tensors with torch.cuda.empty_cache(). Consider model parallelism."
+  },
+  {
+    "id": "INC032",
+    "log": "ERROR [pytorch] RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu",
+    "category": "ml",
+    "root_cause": "Model and input tensors on different devices, missing .to(device) call",
+    "severity": "low",
+    "fix": "Ensure all tensors and model are on the same device: model.to(device) and input.to(device). Check dataloader output device. Use a consistent device variable throughout."
+  },
+  {
+    "id": "INC033",
+    "log": "WARNING [tensorflow] Training diverged: loss = NaN at step 1542",
+    "category": "ml",
+    "root_cause": "Exploding gradients caused loss to become NaN, likely due to high learning rate or corrupted training data",
+    "severity": "medium",
+    "fix": "Reduce learning rate. Add gradient clipping with max_norm=1.0. Check for NaN/Inf values in training data. Use a learning rate scheduler. Verify loss function inputs."
+  },
+  {
+    "id": "INC034",
+    "log": "ERROR [mlflow] RESOURCE_DOES_NOT_EXIST: Run 'abc123' not found in experiment '5'",
+    "category": "ml",
+    "root_cause": "MLflow run was deleted or experiment ID is incorrect, possibly due to backend store corruption",
+    "severity": "low",
+    "fix": "Verify experiment ID with mlflow experiments list. Check backend store (SQLite/PostgreSQL) for the run. Restore from backup if deleted. Re-run the experiment if needed."
+  },
+  {
+    "id": "INC035",
+    "log": "ERROR [nfs] NFS: Stale file handle on server 'nfs.internal': file /mnt/shared/data.csv",
+    "category": "storage",
+    "root_cause": "NFS server-side file was deleted or replaced while client held an open file handle",
+    "severity": "medium",
+    "fix": "Remount NFS share: umount -f /mnt/shared && mount -a. Clear NFS client cache. Check NFS export settings. Ensure server-side files are not being replaced during reads."
+  },
+  {
+    "id": "INC036",
+    "log": "CRITICAL [ceph] HEALTH_ERR: 1 pg degraded; 2 osds down",
+    "category": "storage",
+    "root_cause": "Two Ceph OSDs went down causing placement group degradation and potential data unavailability",
+    "severity": "high",
+    "fix": "Check OSD status with ceph osd tree. Restart failed OSDs: systemctl restart ceph-osd@<id>. Monitor recovery with ceph -s. Replace failed disks if hardware issue."
+  },
+  {
+    "id": "INC037",
+    "log": "ERROR [zfs] ZFS pool 'datapool' has encountered an error: device faulted, pool is DEGRADED",
+    "category": "storage",
+    "root_cause": "Physical disk in ZFS pool faulted, pool operating in degraded mode with reduced redundancy",
+    "severity": "high",
+    "fix": "Identify faulted disk with zpool status. Replace disk with zpool replace datapool <old> <new>. Monitor resilver progress. Check other disks with smartctl."
+  },
+  {
+    "id": "INC038",
+    "log": "ERROR [kubernetes] FailedScheduling: 0/5 nodes are available: 5 Insufficient cpu",
+    "category": "orchestration",
+    "root_cause": "No nodes in the cluster have enough free CPU to schedule the pod",
+    "severity": "high",
+    "fix": "Check resource usage with kubectl top nodes. Reduce pod CPU requests. Add nodes to the cluster. Enable cluster autoscaler. Evict low-priority pods."
+  },
+  {
+    "id": "INC039",
+    "log": "ERROR [kubernetes] Failed to pull image 'registry.internal/app:v2.1.0': rpc error: code = NotFound desc = failed to pull and unpack image: not found",
+    "category": "orchestration",
+    "root_cause": "Container image tag does not exist in the registry, likely a typo or failed CI build",
+    "severity": "medium",
+    "fix": "Verify image exists: docker pull registry.internal/app:v2.1.0. Check CI pipeline for build failures. Ensure correct tag in deployment manifest. Check registry authentication."
+  },
+  {
+    "id": "INC040",
+    "log": "ERROR [kubernetes] Liveness probe failed: HTTP probe failed with statuscode: 503",
+    "category": "orchestration",
+    "root_cause": "Application health endpoint returning 503, container will be restarted by kubelet",
+    "severity": "medium",
+    "fix": "Check application logs inside the pod. Verify liveness probe path and port. Increase initialDelaySeconds if app needs more startup time. Fix the health endpoint."
+  },
+  {
+    "id": "INC041",
+    "log": "ERROR [docker] Error response from daemon: conflict: unable to delete image (must be forced) - image is being used by running container",
+    "category": "container",
+    "root_cause": "Attempting to delete a Docker image that is referenced by an active container",
+    "severity": "low",
+    "fix": "Stop and remove the container first: docker stop <id> && docker rm <id>. Then delete the image. Use docker system prune for bulk cleanup."
+  },
+  {
+    "id": "INC042",
+    "log": "ERROR [docker] OCI runtime create failed: container_linux.go:380: starting container process caused: exec: \"entrypoint.sh\": permission denied",
+    "category": "container",
+    "root_cause": "Container entrypoint script missing execute permission in the Docker image",
+    "severity": "low",
+    "fix": "Add RUN chmod +x entrypoint.sh in Dockerfile. Or fix permissions before building: git update-index --chmod=+x entrypoint.sh. Rebuild the image."
+  },
+  {
+    "id": "INC043",
+    "log": "ERROR [mongodb] SocketException: Connection refused to 10.0.0.12:27017",
+    "category": "database",
+    "root_cause": "MongoDB instance is down or not listening on the expected port",
+    "severity": "high",
+    "fix": "Check MongoDB status: systemctl status mongod. Verify bindIp in mongod.conf includes the expected interface. Check ulimits and disk space. Review mongod.log for startup errors."
+  },
+  {
+    "id": "INC044",
+    "log": "ERROR [postgres] FATAL: too many connections for role 'app_user'",
+    "category": "database",
+    "root_cause": "Connection limit per role exceeded due to connection leaks or missing connection pooling",
+    "severity": "medium",
+    "fix": "Check active connections: SELECT count(*) FROM pg_stat_activity WHERE usename='app_user'. Increase CONNECTION LIMIT for role. Deploy pgbouncer. Fix connection leaks in app."
+  },
+  {
+    "id": "INC045",
+    "log": "ERROR [rabbitmq] connection_closed_abruptly: client unexpectedly closed TCP connection",
+    "category": "messaging",
+    "root_cause": "Client disconnected without graceful close, often due to heartbeat timeout or network interruption",
+    "severity": "medium",
+    "fix": "Increase heartbeat interval in client config. Check network stability between client and broker. Enable automatic reconnection in client library. Monitor with rabbitmqctl list_connections."
+  },
+  {
+    "id": "INC046",
+    "log": "ERROR [grafana] Failed to query datasource: Post 'http://prometheus:9090/api/v1/query_range': dial tcp: lookup prometheus: no such host",
+    "category": "monitoring",
+    "root_cause": "Grafana unable to resolve Prometheus hostname, DNS or service discovery issue",
+    "severity": "medium",
+    "fix": "Verify Prometheus service is running and DNS name resolves. Check docker-compose service names or Kubernetes service. Update Grafana datasource URL if hostname changed."
+  },
+  {
+    "id": "INC047",
+    "log": "ERROR [alertmanager] Notify for alerts failed: context deadline exceeded for webhook 'slack_notifications'",
+    "category": "monitoring",
+    "root_cause": "Alertmanager webhook to Slack timed out, Slack API unreachable or rate limited",
+    "severity": "medium",
+    "fix": "Check network connectivity to Slack API. Verify webhook URL is valid. Increase webhook timeout in alertmanager.yml. Check Slack API status page for outages."
+  },
+  {
+    "id": "INC048",
+    "log": "ERROR [github-actions] Error: Process completed with exit code 137",
+    "category": "ci_cd",
+    "root_cause": "CI runner process killed by OOM killer, exit code 137 indicates SIGKILL",
+    "severity": "medium",
+    "fix": "Reduce memory usage in the build step. Use a larger runner. Split heavy jobs into multiple steps. Add swap in the runner setup. Cache dependencies to reduce build memory."
+  },
+  {
+    "id": "INC049",
+    "log": "ERROR [gitlab-ci] Job failed: execution took longer than 1h0m0s timeout",
+    "category": "ci_cd",
+    "root_cause": "CI job exceeded the default 1-hour timeout, likely due to hanging test or build step",
+    "severity": "low",
+    "fix": "Identify the slow step in CI logs. Increase timeout in .gitlab-ci.yml if legitimate. Add timeouts to individual test suites. Parallelize test execution."
+  },
+  {
+    "id": "INC050",
+    "log": "ERROR [terraform] Error: Error acquiring the state lock: ConditionalCheckFailedException: The conditional request failed",
+    "category": "infrastructure",
+    "root_cause": "Terraform state lock held by another process or stale lock after a crashed apply",
+    "severity": "medium",
+    "fix": "Check who holds the lock: terraform force-unlock <LOCK_ID>. Verify no other terraform apply is running. Check DynamoDB lock table for stale entries."
+  },
+  {
+    "id": "INC051",
+    "log": "ERROR [ansible] UNREACHABLE: Failed to connect to the host via ssh: Connection timed out during banner exchange",
+    "category": "infrastructure",
+    "root_cause": "SSH connection to target host timed out, host unreachable or SSH service not running",
+    "severity": "medium",
+    "fix": "Verify host is reachable with ping. Check SSH service status on target. Verify security group/firewall allows port 22. Check ansible inventory for correct IP/hostname."
+  },
+  {
+    "id": "INC052",
+    "log": "ERROR [vault] permission denied: token not authorized to access secret/data/production/db-credentials",
+    "category": "security",
+    "root_cause": "Vault token lacks the required policy to read the secret path",
+    "severity": "high",
+    "fix": "Check token policies: vault token lookup. Update Vault policy to include read on secret/data/production/*. Ensure correct auth method and role binding."
+  },
+  {
+    "id": "INC053",
+    "log": "CRITICAL [certbot] Certificate renewal failed: The server experienced an internal error :: Error creating new order :: too many certificates already issued",
+    "category": "security",
+    "root_cause": "Let's Encrypt rate limit reached, too many certificate issuances for the domain in the past week",
+    "severity": "medium",
+    "fix": "Wait for rate limit reset (1 week). Use --staging flag for testing. Consolidate subdomains into a single SAN certificate. Check for misconfigured auto-renewal cron."
+  },
+  {
+    "id": "INC054",
+    "log": "ERROR [envoy] upstream connect error or disconnect/reset before headers. retried and the latest reset reason: connection failure",
+    "category": "network",
+    "root_cause": "Envoy proxy unable to connect to upstream service, service mesh routing failure",
+    "severity": "high",
+    "fix": "Check upstream service health. Verify Envoy cluster configuration. Check mTLS certificates if using service mesh. Review Envoy access logs for detailed error codes."
+  },
+  {
+    "id": "INC055",
+    "log": "ERROR [traefik] service 'api@docker' error: unable to find the IP address for the container",
+    "category": "network",
+    "root_cause": "Traefik cannot resolve container IP, container may not be attached to the expected Docker network",
+    "severity": "medium",
+    "fix": "Verify container is on the same Docker network as Traefik. Check docker network inspect. Add the correct network label in docker-compose. Restart Traefik."
+  },
+  {
+    "id": "INC056",
+    "log": "ERROR [nodejs] UnhandledPromiseRejectionWarning: Error: connect ECONNREFUSED 127.0.0.1:6379",
+    "category": "application",
+    "root_cause": "Node.js application unable to connect to Redis on localhost, Redis service not running",
+    "severity": "medium",
+    "fix": "Start Redis: systemctl start redis. Verify Redis is listening on expected port: redis-cli ping. Check connection string in app config. Ensure Redis is not bound to a different interface."
+  },
+  {
+    "id": "INC057",
+    "log": "ERROR [go] panic: runtime error: invalid memory address or nil pointer dereference",
+    "category": "application",
+    "root_cause": "Go application attempted to dereference a nil pointer, missing nil check before accessing struct field or method",
+    "severity": "medium",
+    "fix": "Check the goroutine stack trace for the exact line. Add nil checks before pointer dereference. Use error returns instead of panics. Add recovery middleware for HTTP handlers."
+  },
+  {
+    "id": "INC058",
+    "log": "ERROR [systemd] systemd-networkd: eth0: Failed to configure DHCPv4 client: No such device",
+    "category": "system",
+    "root_cause": "Network interface eth0 not found, possibly renamed by udev or hardware removed",
+    "severity": "high",
+    "fix": "List interfaces with ip link show. Check udev rules in /etc/udev/rules.d/. Update netplan or networkd config with correct interface name. Run udevadm trigger."
+  },
+  {
+    "id": "INC059",
+    "log": "ERROR [systemd] systemd[1]: Failed to start Docker Application Container Engine. docker.service: Main process exited, code=exited, status=1/FAILURE",
+    "category": "container",
+    "root_cause": "Docker daemon failed to start, possibly due to corrupted storage driver, port conflict, or incompatible config",
+    "severity": "high",
+    "fix": "Check journalctl -u docker.service for detailed error. Verify /etc/docker/daemon.json syntax. Check storage driver compatibility. Clear corrupted layers in /var/lib/docker if needed."
+  },
+  {
+    "id": "INC060",
+    "log": "ERROR [etcd] etcdserver: mvcc: database space exceeded",
+    "category": "database",
+    "root_cause": "etcd database size exceeded the default 2GB space quota, often caused by excessive Kubernetes events or lack of compaction",
+    "severity": "high",
+    "fix": "Compact etcd: etcdctl compact $(etcdctl endpoint status --write-out='json' | jq '.header.revision'). Defrag: etcdctl defrag. Increase --quota-backend-bytes. Set up auto-compaction."
   }
 ]
