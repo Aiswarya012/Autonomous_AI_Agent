@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+logs/
+*.egg-info/
+dist/
+build/
+scripts/
+tests/
+.DS_Store

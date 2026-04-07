@@ -1,0 +1,15 @@
+llm:
+  base_url: "http://localhost:11434"
+  model: "mistral"
+  temperature: 0.3
+  timeout: 120
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+
+logging:
+  level: "INFO"
+  log_dir: "logs"
+  log_file: "app.log"
+  analysis_log_file: "analysis.jsonl"

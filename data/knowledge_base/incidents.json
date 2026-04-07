@@ -1,0 +1,162 @@
+[
+  {
+    "id": "INC001",
+    "log": "ERROR [nginx] upstream timed out (110: Connection timed out) while connecting to upstream",
+    "category": "network",
+    "root_cause": "Backend service on port 8080 was unresponsive due to thread pool exhaustion",
+    "severity": "high",
+    "fix": "Increase backend thread pool size and add connection timeout tuning in nginx.conf: proxy_connect_timeout 30s, proxy_read_timeout 60s"
+  },
+  {
+    "id": "INC002",
+    "log": "FATAL [postgres] could not open file \"pg_xlog/000000010000000000000001\": No such file or directory",
+    "category": "database",
+    "root_cause": "WAL segment file was deleted during a failed backup operation",
+    "severity": "high",
+    "fix": "Restore WAL segment from backup archive. Run pg_resetwal as last resort. Ensure backup scripts do not delete active WAL segments."
+  },
+  {
+    "id": "INC003",
+    "log": "ERROR [redis] MISCONF Redis is configured to save RDB snapshots, but is currently not able to persist on disk",
+    "category": "database",
+    "root_cause": "Disk full on /var/lib/redis, RDB snapshot write failed",
+    "severity": "high",
+    "fix": "Free disk space or extend volume. Check with df -h. Configure Redis maxmemory policy and set up disk space monitoring alerts."
+  },
+  {
+    "id": "INC004",
+    "log": "WARNING [kubernetes] Back-off restarting failed container app-server in pod app-server-7d4b8c6f5-x2k9m",
+    "category": "orchestration",
+    "root_cause": "Container OOMKilled due to memory limit set too low for JVM heap",
+    "severity": "medium",
+    "fix": "Increase memory limits in deployment spec. Set JVM -Xmx to 75% of container memory limit. Add resource requests matching typical usage."
+  },
+  {
+    "id": "INC005",
+    "log": "ERROR [docker] driver failed programming external connectivity on endpoint: Bind for 0.0.0.0:80 failed: port is already allocated",
+    "category": "container",
+    "root_cause": "Another process or container is already bound to port 80",
+    "severity": "low",
+    "fix": "Run lsof -i :80 or docker ps to find the conflicting process. Stop it or remap the container to a different host port."
+  },
+  {
+    "id": "INC006",
+    "log": "ERROR [sshd] Authentication failed for user root from 203.0.113.42 port 22 ssh2",
+    "category": "security",
+    "root_cause": "Brute force SSH login attempt from external IP",
+    "severity": "high",
+    "fix": "Block IP via iptables or ufw. Disable root SSH login in sshd_config. Enable fail2ban with SSH jail. Enforce key-based authentication only."
+  },
+  {
+    "id": "INC007",
+    "log": "CRITICAL [OOMKiller] Out of memory: Kill process 12345 (java) score 950 or sacrifice child",
+    "category": "system",
+    "root_cause": "Java process exceeded available system memory, no swap configured",
+    "severity": "high",
+    "fix": "Add swap space as safety net. Tune JVM heap with -Xmx. Set cgroup memory limits. Investigate memory leak with jmap heap dump analysis."
+  },
+  {
+    "id": "INC008",
+    "log": "ERROR [nginx] SSL_do_handshake() failed (SSL: error:14094438:SSL routines:ssl3_read_bytes:tlsv1 alert internal error)",
+    "category": "network",
+    "root_cause": "SSL certificate expired or TLS version mismatch between client and server",
+    "severity": "medium",
+    "fix": "Check certificate expiry with openssl s_client. Renew via certbot if expired. Ensure ssl_protocols in nginx.conf includes TLSv1.2 and TLSv1.3."
+  },
+  {
+    "id": "INC009",
+    "log": "ERROR [systemd] Failed to start MySQL Community Server. Job for mysql.service failed because the control process exited with error code",
+    "category": "database",
+    "root_cause": "Corrupted InnoDB tablespace file after unclean shutdown",
+    "severity": "high",
+    "fix": "Check /var/log/mysql/error.log for details. Try innodb_force_recovery=1 in my.cnf. Restore from last known good backup if recovery fails."
+  },
+  {
+    "id": "INC010",
+    "log": "WARNING [disk] /dev/sda1: SMART error: Current Pending Sector Count is non-zero",
+    "category": "hardware",
+    "root_cause": "Physical disk developing bad sectors, early sign of disk failure",
+    "severity": "medium",
+    "fix": "Schedule disk replacement. Backup all data immediately. Run smartctl -t long /dev/sda1 for full test. Monitor with smartd."
+  },
+  {
+    "id": "INC011",
+    "log": "ERROR [celery] Task app.tasks.process_payment[abc-123] raised unexpected: ConnectionRefusedError(111, 'Connection refused')",
+    "category": "application",
+    "root_cause": "Celery worker unable to connect to RabbitMQ broker, broker service was down",
+    "severity": "high",
+    "fix": "Restart RabbitMQ service. Check broker connection string in celery config. Add retry policy with exponential backoff for transient failures."
+  },
+  {
+    "id": "INC012",
+    "log": "ERROR [apache] AH00124: Request exceeded the limit of 10 internal redirects due to probable configuration error",
+    "category": "webserver",
+    "root_cause": "Infinite rewrite loop in .htaccess or Apache config",
+    "severity": "low",
+    "fix": "Review RewriteRule directives in .htaccess. Add RewriteCond to prevent loop. Use RewriteLog for debugging redirect chains."
+  },
+  {
+    "id": "INC013",
+    "log": "CRITICAL [elasticsearch] master not discovered yet: have discovered []; discovery will continue",
+    "category": "database",
+    "root_cause": "Elasticsearch cluster split-brain or all master-eligible nodes unreachable",
+    "severity": "high",
+    "fix": "Check network connectivity between nodes. Verify discovery.seed_hosts config. Ensure minimum_master_nodes is set to (N/2)+1. Restart nodes one by one."
+  },
+  {
+    "id": "INC014",
+    "log": "ERROR [python] PermissionError: [Errno 13] Permission denied: '/var/log/app/output.log'",
+    "category": "application",
+    "root_cause": "Application process running as non-root user without write permission to log directory",
+    "severity": "low",
+    "fix": "Fix ownership: chown appuser:appgroup /var/log/app. Set permissions: chmod 755 /var/log/app. Avoid running as root."
+  },
+  {
+    "id": "INC015",
+    "log": "WARNING [prometheus] TSDB compaction failed: write /data/prometheus/wal: no space left on device",
+    "category": "monitoring",
+    "root_cause": "Prometheus WAL and TSDB data filled the disk due to high cardinality metrics",
+    "severity": "medium",
+    "fix": "Increase disk size. Set --storage.tsdb.retention.time=15d. Identify and reduce high cardinality labels. Clean up old WAL segments."
+  },
+  {
+    "id": "INC016",
+    "log": "ERROR [kafka] NotLeaderForPartitionException: This server is not the leader for topic-partition orders-0",
+    "category": "messaging",
+    "root_cause": "Kafka broker lost leadership for partition after ZooKeeper session timeout",
+    "severity": "medium",
+    "fix": "Check ZooKeeper connectivity and session timeouts. Verify broker health with kafka-broker-api-versions. Trigger preferred leader election."
+  },
+  {
+    "id": "INC017",
+    "log": "ERROR [gunicorn] [CRITICAL] WORKER TIMEOUT (pid:1234). Worker with pid 1234 was terminated due to signal 9",
+    "category": "application",
+    "root_cause": "Request handler exceeded gunicorn worker timeout, likely a slow database query or external API call",
+    "severity": "medium",
+    "fix": "Increase --timeout in gunicorn config. Profile slow endpoints. Add database query timeouts. Move long-running tasks to background workers."
+  },
+  {
+    "id": "INC018",
+    "log": "ERROR [jenkins] FATAL: Could not initialize class hudson.model.queue.QueueTaskFuture. java.lang.OutOfMemoryError: Metaspace",
+    "category": "ci_cd",
+    "root_cause": "Jenkins JVM ran out of Metaspace due to excessive plugin classloading",
+    "severity": "medium",
+    "fix": "Increase -XX:MaxMetaspaceSize=512m in JAVA_OPTS. Reduce installed plugins. Restart Jenkins. Monitor with jstat -gcmetacapacity."
+  },
+  {
+    "id": "INC019",
+    "log": "ERROR [haproxy] Server backend_app/server1 is DOWN, reason: Layer4 connection problem, info: Connection refused",
+    "category": "network",
+    "root_cause": "Backend application server crashed or is not listening on the expected port",
+    "severity": "high",
+    "fix": "Check if backend process is running. Verify listening port with ss -tlnp. Restart service. Review haproxy health check configuration."
+  },
+  {
+    "id": "INC020",
+    "log": "WARNING [cron] FAILED to authorize user with PAM (Authentication token is no longer valid; new one required)",
+    "category": "security",
+    "root_cause": "System user password expired, PAM rejecting cron job execution",
+    "severity": "low",
+    "fix": "Reset user password with passwd <user>. Set password to never expire for service accounts: chage -M 99999 <user>. Use key-based auth where possible."
+  }
+]

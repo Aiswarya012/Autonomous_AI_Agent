@@ -1,0 +1,21 @@
+services:
+  log-analyzer:
+    build: .
+    container_name: log-analyzer
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./logs:/app/logs
+      - ./configs:/app/configs
+    environment:
+      - PYTHONUNBUFFERED=1
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - LLM_MODEL=mistral
+      - LOG_LEVEL=INFO
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 2G
